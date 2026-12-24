@@ -1,0 +1,46 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aegiscloud-custom-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: aegiscloud.alerts
+      rules:
+        - alert: HighNodeCPU
+          expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High CPU usage on node"
+            description: "Node CPU usage is above 80% for more than 5 minutes."
+
+        - alert: PodCrashLoopBackOff
+          expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", namespace="aegiscloud"} > 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod is in CrashLoopBackOff"
+            description: "AegisCloud container is in CrashLoopBackOff."
+
+        - alert: HighPodRestarts
+          expr: increase(kube_pod_container_status_restarts_total{namespace="aegiscloud"}[5m]) > 2
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High container restart count"
+            description: "A container has restarted more than twice in 5 minutes."
+
+        - alert: PodNotReady
+          expr: kube_pod_status_ready{condition="false", namespace="aegiscloud"} == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "AegisCloud pod is not ready"
+            description: "An AegisCloud pod has remained unready for more than 5 minutes."
