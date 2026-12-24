@@ -62,3 +62,48 @@ The failure was intentional. The test container executed `exit 1`, causing repea
 
 ## Outcome
 Prometheus successfully detected the simulated CrashLoopBackOff condition. The custom alerts fired and cleared after cleanup. The main AegisCloud application remained healthy throughout the test.
+
+## Root Cause Analysis — 5 Whys
+
+1. **Why did the test pod enter CrashLoopBackOff?**  
+   Because its container repeatedly exited with status 1.
+
+2. **Why did the container exit with status 1?**  
+   Because the simulation deliberately executed `exit 1`.
+
+3. **Why did Kubernetes restart the container?**  
+   Because the pod was configured with `restartPolicy: Always`.
+
+4. **Why did Prometheus detect the failure?**  
+   Because kube-state-metrics exposed the container waiting reason, which matched the custom Prometheus alert expression.
+
+5. **Why is this alert useful?**  
+   Because it helps operators identify repeatedly failing containers and investigate them before they affect application availability.
+
+**Root cause conclusion:** This was an intentional failure simulation. The test pod was removed after verification, the custom alerts cleared, and the main AegisCloud application remained healthy.
+
+## Additional Recovery Verification — 24 December 2026
+
+A second controlled simulation was performed to capture additional monitoring evidence.
+
+### Alert Detection
+- The test pod entered CrashLoopBackOff.
+- Prometheus confirmed the custom `PodCrashLoopBackOff` alert state as `firing`.
+- Alert severity: critical.
+- Namespace: aegiscloud.
+- Test pod: crash-test.
+
+### Cleanup and Recovery
+- Deleted the disposable crash-test pod.
+- Verified both AegisCloud application pods were Running and Ready.
+- Both application pods had zero restarts.
+- Queried Prometheus using:
+  `ALERTS{alertname="PodCrashLoopBackOff"}`
+- Prometheus returned an empty result vector (`[]`), confirming the custom alert series had cleared.
+
+### Evidence
+- `docs/screenshots/08-crashloop-pod-status.png`
+- `docs/screenshots/09-prometheus-crashloop-alert-firing.png`
+- `docs/screenshots/10-prometheus-alert-cleared.png`
+
+**Outcome:** The custom alert successfully detected the simulated failure and cleared after the test workload was removed.

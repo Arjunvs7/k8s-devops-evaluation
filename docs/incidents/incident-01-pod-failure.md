@@ -46,3 +46,22 @@ The pod deletion was intentional as part of a controlled failure simulation. It 
 
 ## Outcome
 The Kubernetes self-healing mechanism successfully restored the desired replica count without manual pod recreation.
+
+## Root Cause Analysis — 5 Whys
+
+1. **Why was an application pod unavailable?**  
+   Because the pod was manually deleted during the failure simulation.
+
+2. **Why did deleting the pod not permanently reduce application capacity?**  
+   Because the Deployment manages the desired number of replicas.
+
+3. **Why was a replacement pod created automatically?**  
+   Because the ReplicaSet controller continuously reconciles the actual state with the desired state.
+
+4. **Why could the application continue serving requests during recovery?**  
+   Because the deployment maintained two replicas, allowing the other pod to remain available.
+
+5. **Why is this self-healing mechanism important?**  
+   Because it helps maintain application availability when individual pods fail.
+
+**Root cause conclusion:** This was an intentional failure simulation, not an accidental production incident. Kubernetes behaved as expected and restored the desired replica count automatically.
