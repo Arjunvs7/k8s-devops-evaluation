@@ -1,0 +1,47 @@
+﻿apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aegiscloud-recording-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: aegiscloud.recording
+      interval: 30s
+      rules:
+        - record: aegiscloud:pod_cpu_usage_cores:rate5m
+          expr: |
+            sum by (namespace, pod) (
+              rate(container_cpu_usage_seconds_total{
+                namespace="aegiscloud",
+                container!="",
+                image!=""
+              }[5m])
+            )
+
+        - record: aegiscloud:pod_memory_working_set_bytes
+          expr: |
+            sum by (namespace, pod) (
+              container_memory_working_set_bytes{
+                namespace="aegiscloud",
+                container!="",
+                image!=""
+              }
+            )
+
+        - record: aegiscloud:pod_restarts:increase15m
+          expr: |
+            sum by (namespace, pod) (
+              increase(kube_pod_container_status_restarts_total{
+                namespace="aegiscloud"
+              }[15m])
+            )
+
+        - record: aegiscloud:node_cpu_usage_percent:rate5m
+          expr: |
+            100 * (
+              1 - avg by (instance) (
+                rate(node_cpu_seconds_total{mode="idle"}[5m])
+              )
+            )
