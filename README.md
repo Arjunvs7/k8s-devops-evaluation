@@ -10,21 +10,21 @@ AegisCloud is a containerized Flask microservice deployed on a single-node \*\*k
 
 
 
-\- Provision and configure a Linux server with k3s.
+- Provision and configure a Linux server with k3s.
 
-\- Containerize a Python Flask microservice using Docker.
+- Containerize a Python Flask microservice using Docker.
 
-\- Deploy the application using Helm.
+- Deploy the application using Helm.
 
-\- Automate testing, image building, publishing, and deployment using GitHub Actions.
+- Automate testing, image building, publishing, and deployment using GitHub Actions.
 
-\- Monitor application and cluster health using Prometheus and Grafana.
+- Monitor application and cluster health using Prometheus and Grafana.
 
-\- Centralize container logs using Loki and Promtail.
+- Centralize container logs using Loki and Promtail.
 
-\- Configure Prometheus alert rules.
+- Configure Prometheus alert rules.
 
-\- Simulate failures and document recovery procedures.
+- Simulate failures and document recovery procedures.
 
 
 
@@ -234,9 +234,9 @@ Published image:
 
 Images are tagged with:
 
-\- `latest`
+- `latest`
 
-\- Git commit SHA
+- Git commit SHA
 
 
 
@@ -438,11 +438,11 @@ The workflow is located at:
 
 
 
-\- GitHub-hosted Ubuntu runner: testing and image building.
+- GitHub-hosted Ubuntu runner: testing and image building.
 
-\- EC2 self-hosted runner: Kubernetes deployment.
+- EC2 self-hosted runner: Kubernetes deployment.
 
-\- Kubeconfig: `/home/ubuntu/.kube/config`.
+- Kubeconfig: `/home/ubuntu/.kube/config`.
 
 
 
@@ -450,9 +450,9 @@ The workflow is located at:
 
 
 
-\- Push to `main`: test, build, publish, and deploy.
+- Push to `main`: test, build, publish, and deploy.
 
-\- Pull request to `main`: test and build without publishing or deploying.
+- Pull request to `main`: test and build without publishing or deploying.
 
 
 
@@ -460,9 +460,9 @@ The workflow is located at:
 
 
 
-\- `latest`
+- `latest`
 
-\- `${GITHUB\_SHA}`
+- `${GITHUB\_SHA}`
 
 
 
@@ -566,15 +566,15 @@ Configuration:
 
 Deployment configuration:
 
-\- SingleBinary mode.
+- SingleBinary mode.
 
-\- One replica.
+- One replica.
 
-\- Filesystem-based storage.
+- Filesystem-based storage.
 
-\- 5 GiB persistent volume.
+- 5 GiB persistent volume.
 
-\- Authentication disabled for this internal lab deployment.
+- Authentication disabled for this internal lab deployment.
 
 
 
@@ -634,217 +634,156 @@ Filter application container logs:
 
 
 
-\## 9. Failure Simulation and Recovery
+## 9. Failure Simulation and Recovery
 
+Three controlled failure simulations were completed to validate Kubernetes self-healing, application monitoring, and node resource alerting.
 
+### Incident 01 — Kubernetes Pod Failure
 
-Two controlled failure simulations were completed.
+**Simulation:** Manually deleted one running AegisCloud application pod.
 
+**Expected behavior:** Kubernetes ReplicaSet automatically creates a replacement pod.
 
+**Observed result:**
+- Replacement pod created automatically.
+- Deployment returned to 2/2 available replicas.
+- Both pods became Ready.
+- Application health endpoint returned a healthy response.
 
-\### Incident 01 — Kubernetes Pod Failure
+**Incident report:** `docs/incidents/incident-01-pod-failure.md`
 
+### Incident 02 — CrashLoopBackOff
 
+**Simulation:** Created a disposable BusyBox pod that intentionally exited with status 1.
 
-\*\*Simulation:\*\* Manually deleted one running AegisCloud pod.
+**Observed result:**
+- Pod entered CrashLoopBackOff.
+- Restart count increased.
+- Prometheus custom PodCrashLoopBackOff and PodNotReady alerts detected the failure.
+- Test pod was deleted.
+- Custom alerts cleared after cleanup.
+- Main AegisCloud application remained healthy.
 
+**Incident report:** `docs/incidents/incident-02-crashloopbackoff.md`
 
+### Incident 03 — High CPU Usage
 
-\*\*Expected behavior:\*\* Kubernetes ReplicaSet automatically creates a replacement pod.
+**Simulation:** Deployed a temporary BusyBox CPU stress pod with a CPU limit of 1800m in the aegiscloud namespace.
 
+**Observed result:**
+- Node CPU utilization reached approximately 94–96%.
+- Prometheus HighNodeCPU alert transitioned from pending to firing.
+- Alert threshold: CPU usage above 80% for 5 minutes.
+- Both AegisCloud application replicas remained healthy.
+- Stress pod was deleted after alert verification.
+- Node CPU usage returned to approximately 4%.
 
+**Incident report:** `docs/incidents/incident-03-high-cpu.md`
 
-\*\*Observed result:\*\*
+### Failure Simulation Files
 
-\- Replacement pod created automatically.
+- `tests/simulate-pod-failure.sh`
+- `tests/simulate-crashloop.sh`
+- `tests/cpu-stress-pod.yaml`
+- `tests/README.md`
 
-\- Deployment returned to 2/2 available replicas.
-
-\- Both pods became Ready.
-
-\- Application health endpoint returned a healthy response.
-
-
-
-Incident report:
-
-
-
-`docs/incidents/incident-01-pod-failure.md`
-
-
-
-\### Incident 02 — CrashLoopBackOff
-
-
-
-\*\*Simulation:\*\* Created a disposable BusyBox pod that intentionally exited with status 1.
-
-
-
-\*\*Observed result:\*\*
-
-\- Pod entered CrashLoopBackOff.
-
-\- Restart count increased.
-
-\- Prometheus custom `PodCrashLoopBackOff` and `PodNotReady` alerts entered the firing state.
-
-\- Test pod was deleted.
-
-\- Custom alerts cleared after Prometheus refreshed.
-
-\- Main AegisCloud application remained healthy.
-
-
-
-Incident report:
-
-
-
-`docs/incidents/incident-02-crashloopbackoff.md`
-
-
-
-\### Failure Simulation Runbook
-
-
+### Failure Simulation Runbook
 
 `docs/runbooks/pod-failure-response.md`
 
+All three incident reports document the simulation, observed results, root-cause analysis, corrective actions, and ownership. Exact historical timestamps are identified where available; unrecorded timestamps and durations are not assumed.
 
 
-Both incident reports include root-cause analysis, 5 Whys, observed results, and corrective and preventive actions.
 
 
-
-\## 10. Repository Structure
-
-
+## 10. Repository Structure
 
 ```text
-
 k8s-devops-evaluation/
-
-│
-
-├── .github/
-
-│   └── workflows/
-
-│       └── ci-cd.yaml
-
-│
-
-├── app/
-
-│   ├── src/
-
-│   │   └── main.py
-
-│   ├── tests/
-
-│   │   └── test\_app.py
-
-│   ├── Dockerfile
-
-│   ├── requirements.txt
-
-│   └── .dockerignore
-
-│
-
-├── helm/
-
-│   └── aegiscloud/
-
-│       ├── Chart.yaml
-
-│       ├── values.yaml
-
-│       └── templates/
-
-│           ├── configmap.yaml
-
-│           ├── deployment.yaml
-
-│           ├── ingress.yaml
-
-│           └── service.yaml
-
-│
-
-├── monitoring/
-
-│   ├── grafana/
-
-│   │   └── dashboards/
-
-│   ├── loki/
-
-│   │   └── values.yaml
-
-│   ├── prometheus/
-
-│   │   └── alerts.yaml
-
-│   └── promtail/
-
-│       └── values.yaml
-
-│
-
-├── docs/
-
-│   ├── architecture/
-
-│   ├── incidents/
-
-│   │   ├── incident-01-pod-failure.md
-
-│   │   └── incident-02-crashloopbackoff.md
-
-│   ├── postmortems/
-
-│   ├── runbooks/
-
-│   │   └── pod-failure-response.md
-
-│   ├── screenshots/
-
-│   └── troubleshooting/
-
-│
-
-├── .gitignore
-
-└── README.md
-
+|
+|-- .github/
+|   `-- workflows/
+|       `-- ci-cd.yaml
+|
+|-- app/
+|   |-- src/
+|   |   `-- main.py
+|   |-- tests/
+|   |   `-- test_app.py
+|   |-- Dockerfile
+|   |-- requirements.txt
+|   `-- .dockerignore
+|
+|-- helm/
+|   `-- aegiscloud/
+|       |-- Chart.yaml
+|       |-- values.yaml
+|       `-- templates/
+|           |-- configmap.yaml
+|           |-- deployment.yaml
+|           |-- ingress.yaml
+|           |-- service.yaml
+|           `-- servicemonitor.yaml
+|
+|-- monitoring/
+|   |-- grafana/
+|   |   `-- dashboards/
+|   |-- loki/
+|   |   `-- values.yaml
+|   |-- prometheus/
+|   |   |-- alerts.yaml
+|   |   |-- recording-rules.yaml
+|   |   `-- README.md
+|   `-- promtail/
+|       `-- values.yaml
+|
+|-- docs/
+|   |-- architecture/
+|   |-- incidents/
+|   |   |-- incident-01-pod-failure.md
+|   |   |-- incident-02-crashloopbackoff.md
+|   |   `-- incident-03-high-cpu.md
+|   |-- postmortems/
+|   |-- runbooks/
+|   |   `-- pod-failure-response.md
+|   |-- screenshots/
+|   `-- troubleshooting/
+|
+|-- tests/
+|   |-- simulate-pod-failure.sh
+|   |-- simulate-crashloop.sh
+|   |-- cpu-stress-pod.yaml
+|   `-- README.md
+|
+|-- .gitignore
+`-- README.md
 ```
 
 
 
-\## 11. Security Considerations
+
+
+## 11. Security Considerations
 
 
 
-\- Kubernetes image pulls use a Kubernetes image pull secret.
+- Kubernetes image pulls use a Kubernetes image pull secret.
 
-\- GitHub Actions uses the built-in `GITHUB\_TOKEN` for GHCR authentication.
+- GitHub Actions uses the built-in `GITHUB_TOKEN` for GHCR authentication.
 
-\- Secrets and environment files are excluded through `.gitignore`.
+- Secrets and environment files are excluded through `.gitignore`.
 
-\- The application container runs as a non-root user.
+- The application container runs as a non-root user.
 
-\- SSH access should remain restricted to authorized source IP addresses.
+- SSH access should remain restricted to authorized source IP addresses.
 
-\- Kubernetes resource requests and limits are configured.
+- Kubernetes resource requests and limits are configured.
 
-\- Liveness and readiness probes are enabled.
+- Liveness and readiness probes are enabled.
 
-\- Loki authentication is disabled in this internal lab setup; it should not be exposed publicly without appropriate access controls.
+- Loki authentication is disabled in this internal lab setup; it should not be exposed publicly without appropriate access controls.
 
-\- Grafana credentials should be stored securely and rotated if exposed.
+- Grafana credentials should be stored securely and rotated if exposed.
 
 
 
@@ -1038,15 +977,15 @@ Project screenshots are stored in:
 
 Current evidence includes:
 
-\- Application homepage.
+- Application homepage.
 
-\- Application health endpoint.
+- Application health endpoint.
 
-\- API status endpoint.
+- API status endpoint.
 
-\- Prometheus metrics.
+- Prometheus metrics.
 
-\- Helm ConfigMap.
+- Helm ConfigMap.
 
 
 
