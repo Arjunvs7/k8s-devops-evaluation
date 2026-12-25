@@ -190,3 +190,17 @@ Remediation and recovery verification completed on 25 December 2026.
 
 The exact alert resolution timestamp was not captured.
 
+ 
+## Loki Log Evidence 
+ 
+Grafana Explore was queried using: 
+ 
+`{namespace="aegiscloud"} |= "stress"` 
+ 
+No matching log entries were returned for the CPU stress simulation. 
+ 
+The broader query `{namespace="aegiscloud"}` returned 379 log lines, confirming that Loki log collection was operational. However, no CPU stress-specific log messages were captured. 
+ 
+CPU incident verification therefore relies on Prometheus metrics, alert history, and Grafana screenshots. 
+ 
+**Evidence limitation:** No CPU stress-specific log evidence was captured.
