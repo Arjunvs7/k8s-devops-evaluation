@@ -963,34 +963,32 @@ These commands remove Kubernetes releases and namespaces. They do not terminate 
 
 
 
-\## 14. Evidence and Screenshots
+## 14. Evidence and Screenshots
 
+Project screenshots are stored in `docs/screenshots/`.
 
+### Application and Kubernetes
+- `01-aegiscloud-homepage.png` — Application homepage.
+- `02-aegiscloud-health-check.png` — Application health endpoint.
+- `03-aegiscloud-api-status.png` — API status endpoint.
+- `04-aegiscloud-prometheus-metrics.png` — Application Prometheus metrics.
+- `05-aegiscloud-helm-configmap.png` — Helm ConfigMap.
 
-Project screenshots are stored in:
+### Monitoring and Failure Simulation
+- `06-grafana-kubernetes-monitoring.webp` — Kubernetes monitoring dashboard.
+- `07-crashloop-simulation-start.png` — CrashLoopBackOff simulation.
+- `08-crashloop-pod-status.png` — CrashLoopBackOff pod status.
+- `09-prometheus-crashloop-alert-firing.png` — CrashLoopBackOff alert evidence.
+- `10-prometheus-alert-cleared.png` — Alert cleared after cleanup.
+- `11-grafana-loki-application-logs.png` — Loki application logs.
 
+### High CPU Incident and Recovery
+- `12-high-cpu-alert-history.png` — Prometheus HighNodeCPU alert history.
+- `13-high-cpu-usage-and-recovery.png` — Prometheus node CPU usage and recovery.
+- `14-grafana-node-cpu-recovery.png` — Grafana node CPU monitoring and recovery.
+- `15-aegiscloud-pod-health.png` — Kubernetes application pod health.
 
-
-`docs/screenshots/`
-
-
-
-Current evidence includes:
-
-- Application homepage.
-
-- Application health endpoint.
-
-- API status endpoint.
-
-- Prometheus metrics.
-
-- Helm ConfigMap.
-
-
-
-Additional Grafana dashboards, alert firing, and Loki log screenshots can be added to this directory to support the final demonstration.
-
+These screenshots provide supporting evidence for application availability, Kubernetes recovery, Prometheus alerting, Grafana monitoring, and Loki log collection.
 
 
 \## 15. Project Repository
