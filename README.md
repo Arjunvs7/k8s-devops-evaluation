@@ -981,12 +981,15 @@ Project screenshots are stored in `docs/screenshots/`.
 - `09-prometheus-crashloop-alert-firing.png` — CrashLoopBackOff alert evidence.
 - `10-prometheus-alert-cleared.png` — Alert cleared after cleanup.
 - `11-grafana-loki-application-logs.png` — Loki application logs.
+- `16-loki-crashloop-incident.png` — Loki log evidence showing the intentional CrashLoopBackOff failure message.
+
 
 ### High CPU Incident and Recovery
 - `12-high-cpu-alert-history.png` — Prometheus HighNodeCPU alert history.
 - `13-high-cpu-usage-and-recovery.png` — Prometheus node CPU usage and recovery.
 - `14-grafana-node-cpu-recovery.png` — Grafana node CPU monitoring and recovery.
 - `15-aegiscloud-pod-health.png` — Kubernetes application pod health.
+
 
 These screenshots provide supporting evidence for application availability, Kubernetes recovery, Prometheus alerting, Grafana monitoring, and Loki log collection.
 
