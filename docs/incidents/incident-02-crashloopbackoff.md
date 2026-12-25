@@ -107,3 +107,18 @@ A second controlled simulation was performed to capture additional monitoring ev
 - `docs/screenshots/10-prometheus-alert-cleared.png`
 
 **Outcome:** The custom alert successfully detected the simulated failure and cleared after the test workload was removed.
+## Ownership and Remediation Timeline
+
+**Responsible owner:** Project Operator
+
+| Corrective action | Status | Owner | Timeline |
+|---|---|---|---|
+| Configure CrashLoopBackOff Prometheus alert | Implemented and verified | Project Operator | Completed |
+| Configure pod readiness monitoring | Implemented and verified | Project Operator | Completed |
+| Investigate container logs and exit codes | Documented in response procedure | Project Operator | During incident response |
+| Verify application health after cleanup | Verified during simulation | Project Operator | After each simulation |
+| Review alert behaviour and monitoring evidence | Ongoing | Project Operator | Periodic review |
+
+**Follow-up:** Continue monitoring CrashLoopBackOff and pod readiness alerts. Capture container logs and alert evidence during future simulations.
+
+**Timeline note:** The recorded `activeAt` values represent alert activation times, not confirmed incident start times. Exact incident start and cleanup timestamps were not recorded, so no end-to-end detection or recovery duration is claimed.

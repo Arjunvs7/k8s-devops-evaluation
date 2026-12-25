@@ -65,3 +65,18 @@ The Kubernetes self-healing mechanism successfully restored the desired replica 
    Because it helps maintain application availability when individual pods fail.
 
 **Root cause conclusion:** This was an intentional failure simulation, not an accidental production incident. Kubernetes behaved as expected and restored the desired replica count automatically.
+
+## Ownership and Remediation Timeline
+
+**Responsible owner:** Project Operator
+
+| Corrective action | Status | Owner | Timeline |
+|---|---|---|---|
+| Maintain two application replicas | Implemented | Project Operator | Completed |
+| Configure readiness and liveness probes | Implemented | Project Operator | Completed |
+| Monitor pod availability and restarts | Configured | Project Operator | Ongoing |
+| Verify application health after pod replacement | Included in runbook | Project Operator | During each incident response |
+
+**Follow-up:** Continue monitoring replica availability and periodically test Kubernetes self-healing behaviour.
+
+**Timeline note:** Exact historical detection and recovery timestamps were not captured during this simulation.

@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-stress
+  namespace: aegiscloud
+spec:
+  restartPolicy: Never
+  containers:
+    - name: stress
+      image: busybox:1.36
+      command: ["/bin/sh", "-c", "while true; do :; done & while true; do :; done"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 32Mi
+        limits:
+          cpu: 1800m
+          memory: 128Mi
