@@ -124,6 +124,30 @@ This was a controlled simulation, not an unexpected production failure.
 
 
 
+### 7.1 Five Whys Analysis
+
+**Why 1: Why did node CPU utilization exceed the alert threshold?**
+
+The temporary CPU stress workload consumed approximately 1.8 CPU cores.
+
+**Why 2: Why did the workload consume so much CPU?**
+
+The test workload executed continuous CPU-intensive processes to generate sustained resource pressure.
+
+**Why 3: Why was the workload able to generate this resource pressure?**
+
+The test pod was configured with a CPU limit of 1800m, allowing it to consume a substantial portion of the node's available CPU capacity.
+
+**Why 4: Why did this affect overall node CPU utilization?**
+
+The Kubernetes node had limited CPU capacity, so the stress workload increased overall node utilization above the configured 80% alert threshold.
+
+**Why 5: Why was the impact not an application outage?**
+
+The application had two replicas, and its health checks continued to pass during the controlled test. Removing the temporary stress workload allowed node CPU usage to recover.
+
+**Root cause:** The intentional CPU stress workload generated sustained resource pressure on the Kubernetes node. The monitoring alert correctly identified the condition.
+
 ## 8. Corrective and Preventive Actions
 
 | Action | Status | Owner |
