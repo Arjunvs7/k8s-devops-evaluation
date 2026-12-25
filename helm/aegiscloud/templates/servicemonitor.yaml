@@ -1,0 +1,19 @@
+﻿apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aegiscloud-api
+  namespace: aegiscloud
+  labels:
+    release: monitoring
+    app: aegiscloud-api
+spec:
+  namespaceSelector:
+    matchNames:
+      - aegiscloud
+  selector:
+    matchLabels:
+      app: aegiscloud-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s
